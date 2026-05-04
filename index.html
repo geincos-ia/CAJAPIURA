@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caja Piura - Solicitudes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root { --azul: #005696; --fondo: #f4f7f9; }
+        body { font-family: sans-serif; background: var(--fondo); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; width: 90%; max-width: 400px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; border-top: 8px solid var(--azul); }
+        .header { background: var(--azul); padding: 20px; text-align: center; }
+        .header img { max-width: 180px; }
+        .content { padding: 25px; }
+        h2 { color: var(--azul); text-align: center; margin-top: 0; font-size: 1.3rem; }
+        .group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #333; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        button { width: 100%; padding: 15px; background: var(--azul); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        button:disabled { background: #ccc; }
+        #exito { display: none; text-align: center; padding: 20px; color: #28a745; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <img src="image_486964.png" alt="Caja Piura">
+    </div>
+    <div class="content">
+        <div id="formContainer">
+            <h2>Registro de Solicitud</h2>
+            <form id="registroForm">
+                <div class="group">
+                    <label>Nombres y Apellidos</label>
+                    <input type="text" id="nombre" placeholder="Nombre completo" required>
+                </div>
+                <div class="group">
+                    <label>DNI</label>
+                    <input type="number" id="dni" required oninput="if(this.value.length > 8) this.value = this.value.slice(0,8);">
+                </div>
+                <div class="group">
+                    <label>Celular</label>
+                    <input type="tel" id="celular" placeholder="987654321" required>
+                </div>
+                <div class="group">
+                    <label>Trámite a realizar</label>
+                    <select id="solicitud" required>
+                        <option value="">Seleccione...</option>
+                        <!-- Nuevas opciones actualizadas -->
+                        <option value="Liquida tu cuenta">Liquida tu cuenta</option>
+                        <option value="Obtén campaña de pago">Obtén campaña de pago</option>
+                    </select>
+                </div>
+                <button type="submit" id="btn">ENVIAR DATOS</button>
+            </form>
+        </div>
+        <div id="exito">
+            <h3>¡Enviado!</h3>
+            <p>Un asesor se comunicará contigo pronto.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const S_URL = "https://vudnyvfvdmctohcnaxti.supabase.co";
+    const S_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ1ZG55dmZ2ZG1jdG9oY25heHRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4ODAxNjEsImV4cCI6MjA5MjQ1NjE2MX0.Hm52GaCRh0TAfl2_Gx8vsAtGHy2ha9qltbe_1O9zTSk";
+    const _supabase = supabase.createClient(S_URL, S_KEY);
+
+    document.getElementById('registroForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn');
+        btn.innerText = "Cargando...";
+        btn.disabled = true;
+
+        const { error } = await _supabase.from('registros_caja_piura').insert([{
+            nombres_apellidos: document.getElementById('nombre').value,
+            dni: document.getElementById('dni').value,
+            celular: document.getElementById('celular').value,
+            tipo_solicitud: document.getElementById('solicitud').value
+        }]);
+
+        if (error) {
+            alert("Error: " + error.message);
+            btn.disabled = false;
+            btn.innerText = "ENVIAR DATOS";
+        } else {
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('exito').style.display = 'block';
+        }
+    });
+</script>
+</body>
+</html>
